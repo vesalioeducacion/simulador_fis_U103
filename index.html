@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FÍSICA - PreMédico (Facultad de Cs. Médicas - UCCuyo)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        accent: {
+                            DEFAULT: '#436600',
+                            light: '#f1f6eb',
+                            hover: '#324d00'
+                        },
+                        physics: {
+                            light: '#f1f6eb',
+                            slate: '#f8fafc',
+                            dark: '#0f172a'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- KaTeX CSS & JS para LaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: #f7f9f6; 
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Custom ranges styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #436600;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #324d00;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+        input[type=range]:focus { outline: none; }
+        
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Cabecera Institucional UCCuyo -->
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    F
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-800 tracking-wide uppercase">FÍSICA</h1>
+                    <p class="text-xs text-gray-500 font-semibold">PreMédico (Facultad de Cs. Médicas - UCCuyo)</p>
+                </div>
+            </div>
+            <!-- Botón de Guía de Estudio -->
+            <button onclick="openHelpModal()" class="flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Guía de Estudio</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal con navegación lateral -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6">
+        
+        <!-- Menú de Navegación Lateral -->
+        <nav class="w-full lg:w-64 flex flex-row lg:flex-col gap-2 bg-white p-3 rounded-2xl shadow-sm border border-gray-100 overflow-x-auto lg:overflow-x-visible whitespace-nowrap lg:whitespace-normal sticky top-20 h-fit shrink-0">
+            <button onclick="switchTab('tab-mru')" id="btn-tab-mru" class="bg-accent text-white flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-semibold transition shadow-sm">
+                MRU y MRUV
+            </button>
+            <button onclick="switchTab('tab-caida')" id="btn-tab-caida" class="text-gray-700 hover:bg-gray-100 flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-medium transition">
+                Caída Libre y Tiro Vertical
+            </button>
+        </nav>
+
+        <!-- Contenedor de Secciones -->
+        <div class="flex-1 overflow-hidden">
+
+            <!-- ==================== TAB 1: MRU / MRUV ==================== -->
+            <section id="tab-mru" class="tab-content active space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 mb-1">Movimiento Rectilíneo (MRU y MRUV)</h2>
+                    <p class="text-xs text-gray-500">Configure los parámetros iniciales y analice el comportamiento de las curvas cinemáticas elementales en tiempo real.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Panel de Control MRU/MRUV -->
+                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-5 pb-2 border-b border-slate-100"><i class="fa-solid fa-sliders mr-1.5"></i>Parámetros Cinemáticos</h3>
+                            
+                            <div class="space-y-5">
+                                <div>
+                                    <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Posición Inicial (x₀)</span>
+                                        <span id="val-x0" class="text-accent">0 m</span>
+                                    </div>
+                                    <input type="range" id="mru-x0" min="-50" max="50" step="1" value="0" class="accent-accent">
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Velocidad Inicial (v₀)</span>
+                                        <span id="val-v0" class="text-accent">10 m/s</span>
+                                    </div>
+                                    <input type="range" id="mru-v0" min="-30" max="30" step="1" value="10" class="accent-accent">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Aceleración (a)</span>
+                                        <span id="val-a" class="text-accent">-2 m/s²</span>
+                                    </div>
+                                    <input type="range" id="mru-a" min="-10" max="10" step="0.5" value="-2" class="accent-accent">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-1.5 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Tiempo de análisis (t)</span>
+                                        <span id="val-t" class="text-accent">10 s</span>
+                                    </div>
+                                    <input type="range" id="mru-t" min="1" max="20" step="1" value="10" class="accent-accent">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4 bg-accent-light rounded-xl border border-accent/10">
+                            <span class="text-[9px] font-bold text-accent uppercase tracking-widest block border-b border-accent/20 pb-1.5 mb-3">Ecuaciones Dinámicas del Movimiento</span>
+                            <div class="space-y-3">
+                                <div id="latex-eq-x" class="overflow-x-auto text-xs py-1.5 bg-white rounded-lg border border-accent/10 text-center animate-none"></div>
+                                <div id="latex-eq-v" class="overflow-x-auto text-xs py-1.5 bg-white rounded-lg border border-accent/10 text-center animate-none"></div>
+                                <div id="latex-eq-a" class="overflow-x-auto text-xs py-1.5 bg-white rounded-lg border border-accent/10 text-center animate-none"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos Dinámicos -->
+                    <div class="lg:col-span-7 flex flex-col gap-5">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-[200px] relative">
+                            <canvas id="chart-x"></canvas>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-[200px] relative">
+                            <canvas id="chart-v"></canvas>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-[200px] relative">
+                            <canvas id="chart-a"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Análisis de Conceptos -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2"><i class="fa-solid fa-book-open text-accent mr-1.5"></i>Conceptos Fundamentales de Cinemática</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between animate-none">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-1">Velocidad Media vs. Velocidad Instantánea</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">La velocidad media evalúa el desplazamiento neto en un lapso temporal finito, mientras que la velocidad instantánea representa la rapidez y dirección del cambio de posición en un instante infinitesimal.</p>
+                            </div>
+                            <div id="latex-concept-v" class="bg-white p-3 rounded-lg border border-slate-200 text-center overflow-x-auto"></div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between animate-none">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wide mb-1">Aceleración Media vs. Aceleración Instantánea</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed mb-3">La aceleración describe cómo varía la velocidad con el tiempo. Si la aceleración instantánea es uniforme e invariable, las ecuaciones describen un MRUV continuo.</p>
+                            </div>
+                            <div id="latex-concept-a" class="bg-white p-3 rounded-lg border border-slate-200 text-center overflow-x-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: CAÍDA LIBRE Y TIRO VERTICAL ==================== -->
+            <section id="tab-caida" class="tab-content space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 mb-1">Laboratorio de Caída Libre y Tiro Vertical</h2>
+                    <p class="text-xs text-gray-500">Simule la cinemática de un objeto médico sometido al campo gravitatorio terrestre uniforme.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Controles de Caída -->
+                    <div class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between gap-5">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-4 pb-2 border-b border-slate-100"><i class="fa-solid fa-flask mr-1.5"></i>Condiciones de Entorno</h3>
+                            
+                            <div class="grid grid-cols-3 gap-2 mb-5">
+                                <button onclick="setCaidaPreset('caida')" class="py-2 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition">Caída Libre</button>
+                                <button onclick="setCaidaPreset('tiro_arriba')" class="py-2 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition">Tiro Arriba</button>
+                                <button onclick="setCaidaPreset('tiro_abajo')" class="py-2 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold transition">Tiro Abajo</button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Altura Inicial (y₀)</span>
+                                        <span id="val-y0" class="text-accent">100 m</span>
+                                    </div>
+                                    <input type="range" id="caida-y0" min="0" max="200" step="5" value="100" class="accent-accent">
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-1 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Vel. Inicial (v₀)</span>
+                                        <span id="val-v0y" class="text-accent">0 m/s</span>
+                                    </div>
+                                    <input type="range" id="caida-v0" min="-50" max="50" step="1" value="0" class="accent-accent">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-1 text-xs font-bold text-slate-500 uppercase tracking-wide">
+                                        <span>Aceleración Gravedad (g)</span>
+                                        <span id="val-g" class="text-accent">9.8 m/s²</span>
+                                    </div>
+                                    <input type="range" id="caida-g" min="1" max="20" step="0.1" value="9.8" class="accent-accent">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button id="btn-play" onclick="toggleSimulation()" class="flex-grow bg-accent hover:bg-accent-hover text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex justify-center items-center gap-2 text-xs">
+                                <i class="fa-solid fa-play"></i> <span>Iniciar</span>
+                            </button>
+                            <button onclick="resetSimulation()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 px-4 rounded-xl border border-slate-200 transition text-xs">
+                                <i class="fa-solid fa-arrow-rotate-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Simulador Visual (Canvas) -->
+                    <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden relative" style="height: 520px;">
+                        <div class="bg-slate-800 text-slate-200 text-center py-2 text-[10px] font-bold tracking-wider uppercase relative z-10 shadow-sm animate-none">
+                            <i class="fa-solid fa-gauge-high mr-1"></i> Cámara de Vacío de Laboratorio
+                        </div>
+                        <div class="flex-grow relative bg-gradient-to-b from-[#f8fafc] to-[#e2e8f0] w-full flex justify-center items-end pb-[20px]">
+                            <!-- Regla lateral -->
+                            <div class="absolute left-0 top-0 bottom-0 w-12 border-r border-slate-350 flex flex-col justify-between items-end pr-2 py-[20px] text-[10px] font-mono text-slate-500 z-10">
+                                <span id="regla-top">200m</span>
+                                <span id="regla-mid">100m</span>
+                                <span id="regla-bot">0m</span>
+                            </div>
+                            <canvas id="sim-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                        </div>
+                        <!-- Suelo -->
+                        <div class="h-5 w-full bg-slate-600 border-t-4 border-slate-700 relative z-10 flex items-center justify-center">
+                             <div class="w-full border-t border-dashed border-slate-400 opacity-30"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard de Resultados y Gráfico de Trayectoria -->
+                    <div class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between h-[520px]">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-3 pb-1 border-b border-slate-100"><i class="fa-solid fa-square-poll-vertical mr-1.5"></i>Dashboard en Tiempo Real</h3>
+                            
+                            <div class="grid grid-cols-2 gap-2 mb-3">
+                                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-center">
+                                    <span class="text-[9px] text-slate-400 uppercase font-bold tracking-wider block">Tiempo</span>
+                                    <span id="res-t-actual" class="text-sm font-black text-slate-800">0.00 s</span>
+                                </div>
+                                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-center">
+                                    <span class="text-[9px] text-slate-400 uppercase font-bold tracking-wider block">Altura</span>
+                                    <span id="res-y-actual" class="text-sm font-black text-accent">0.00 m</span>
+                                </div>
+                                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-center">
+                                    <span class="text-[9px] text-slate-400 uppercase font-bold tracking-wider block">Velocidad</span>
+                                    <span id="res-v-actual" class="text-sm font-black text-blue-700">0.00 m/s</span>
+                                </div>
+                                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 text-center">
+                                    <span class="text-[9px] text-slate-400 uppercase font-bold tracking-wider block">Gravedad</span>
+                                    <span id="res-a-actual" class="text-sm font-black text-purple-700">-9.80 m/s²</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico en tiempo real -->
+                        <div class="flex-grow h-[260px] relative border border-slate-200 rounded-xl p-2 bg-slate-50">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Trayectoria de la Muestra (y-t)</span>
+                            <canvas id="chart-vertical"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cálculos Predictivos Físicos (Fórmulas horizontales sin scroll) -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-4 pb-2 border-b border-slate-100"><i class="fa-solid fa-calculator mr-1.5"></i>Cálculos Predictivos de Impacto y Vuelo</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center animate-none">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Altura Máxima (y_max): <strong id="res-ymax-val" class="text-accent ml-1"></strong></span>
+                            <div id="latex-ymax" class="text-xs bg-white p-2 rounded-lg border border-slate-200 overflow-x-auto text-center"></div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center animate-none">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Tiempo de Vuelo (t_vuelo): <strong id="res-tvuelo-val" class="text-accent ml-1"></strong></span>
+                            <div id="latex-tvuelo" class="text-xs bg-white p-2 rounded-lg border border-slate-200 overflow-x-auto text-center"></div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center animate-none">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Velocidad de Impacto (v_f): <strong id="res-vimpacto-val" class="text-accent ml-1"></strong></span>
+                            <div id="latex-vimpacto" class="text-xs bg-white p-2 rounded-lg border border-slate-200 overflow-x-auto text-center"></div>
+                        </div>
+                </div>
+            </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-6">
+        <div class="max-w-6xl mx-auto px-4 py-3 text-center text-xs text-gray-500 font-semibold tracking-wide">
+            Desarrollado por vesalio - Todos los derechos reservados
+        </div>
+    </footer>
+
+    <!-- Modal Guía de Estudio -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border border-slate-200 max-w-lg w-full rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <h3 class="font-bold text-sm text-slate-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-graduation-cap text-accent"></i>
+                    <span>Guía de Estudio: Cinemática y Gravedad</span>
+                </h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-655 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3.5 text-xs text-slate-650 leading-relaxed">
+                <p><strong>1. MRU y MRUV:</strong> Modifique la posición inicial (x₀), velocidad inicial (v₀) y la aceleración constante (a). Analice de forma interactiva la forma parabólica o lineal de las tres curvas cinemáticas dinámicas sincronizadas en Chart.js y examine sus ecuaciones dinámicas en KaTeX.</p>
+                <p><strong>2. Caída Libre y Tiro Vertical:</strong> Configure la altura de lanzamiento inicial (y₀), velocidad inicial (v₀) y la aceleración de la gravedad (g). Presione Iniciar para observar el desplazamiento físico de la cápsula de muestra médica por la cámara de vacío con vectores de velocidad dinámicos.</p>
+                <p><strong>3. Dashboard y Gráfica de Trayectoria (y-t):</strong> Monitoree el tiempo, posición y velocidad instantánea. Observe cómo se dibuja en tiempo real la curva de la trayectoria vertical. Verifique los cálculos predictivos analíticos con soporte KaTeX al pie del simulador.</p>
+                <p><strong>💡 Enfoque del Ingreso UCCuyo:</strong> En caída libre, la aceleración gravitatoria ($g$) actúa siempre en sentido vertical hacia abajo. Esto explica por qué el signo de la velocidad instantánea se vuelve negativo a medida que la muestra acelera hacia el suelo.</p>
+            </div>
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeHelpModal()" class="bg-accent hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
+                    Entendido, comenzar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- UTILIDADES ---
+        function renderMath(id, tex) {
+            const el = document.getElementById(id);
+            if (el) {
+                katex.render(tex, el, {
+                    throwOnError: false,
+                    displayMode: true
+                });
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            ['tab-mru', 'tab-caida'].forEach(id => {
+                const btn = document.getElementById('btn-tab-' + id.replace('tab-', ''));
+                if (btn) {
+                    if (id === tabId) {
+                        btn.className = "bg-accent text-white flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-semibold transition shadow-sm animate-none";
+                    } else {
+                        btn.className = "text-gray-700 hover:bg-gray-100 flex-1 lg:flex-none text-left py-2.5 px-4 rounded-xl text-sm font-medium transition animate-none";
+                    }
+                }
+            });
+
+            if (tabId === 'tab-caida') {
+                resizeCanvas();
+                initChartVerticalIfNeeded();
+                updateVerticalMath();
+                drawSimulationFrame(0);
+            }
+        }
+
+        // --- MÓDULO 1: MRU / MRUV ---
+        let chartX, chartV, chartA, chartVertical;
+
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { title: { display: true, text: 'Tiempo (s)', font: { family: 'Outfit', size: 10 } }, grid: { color: '#e2e8f0' } },
+                    y: { grid: { color: '#e2e8f0' } }
+                },
+                elements: { line: { tension: 0.4, borderWidth: 3 }, point: { radius: 0, hitRadius: 10, hoverRadius: 5 } }
+            };
+
+            const ctxX = document.getElementById('chart-x').getContext('2d');
+            chartX = new Chart(ctxX, {
+                type: 'line',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#436600', backgroundColor: 'rgba(67,102,0,0.05)', fill: true }] },
+                options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, title: { display: true, text: 'Posición (m)', font: { family: 'Outfit', size: 10 } } } } }
+            });
+
+            const ctxV = document.getElementById('chart-v').getContext('2d');
+            chartV = new Chart(ctxV, {
+                type: 'line',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.05)', fill: true }] },
+                options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, title: { display: true, text: 'Velocidad (m/s)', font: { family: 'Outfit', size: 10 } } } } }
+            });
+
+            const ctxA = document.getElementById('chart-a').getContext('2d');
+            chartA = new Chart(ctxA, {
+                type: 'line',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,0.05)', fill: true, stepped: true }] },
+                options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, title: { display: true, text: 'Aceleración (m/s²)', font: { family: 'Outfit', size: 10 } } } } }
+            });
+            
+            updateHorizontalKinematics();
+            renderStaticMath();
+        }
+
+        function initChartVerticalIfNeeded() {
+            if (chartVertical) return;
+            const ctxVert = document.getElementById('chart-vertical').getContext('2d');
+            chartVertical = new Chart(ctxVert, {
+                type: 'line',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#436600', backgroundColor: 'rgba(67,102,0,0.05)', fill: true }] },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { type: 'linear', title: { display: true, text: 'Tiempo (s)', font: { family: 'Outfit', size: 9 } }, grid: { color: '#f1f5f9' }, min: 0 },
+                        y: { title: { display: true, text: 'Altura (m)', font: { family: 'Outfit', size: 9 } }, grid: { color: '#f1f5f9' }, min: 0 }
+                    },
+                    elements: { line: { tension: 0.3 }, point: { radius: 0 } }
+                }
+            });
+        }
+
+        function updateHorizontalKinematics() {
+            const x0 = parseFloat(document.getElementById('mru-x0').value);
+            const v0 = parseFloat(document.getElementById('mru-v0').value);
+            const a = parseFloat(document.getElementById('mru-a').value);
+            const t_max = parseFloat(document.getElementById('mru-t').value);
+
+            document.getElementById('val-x0').innerText = `${x0} m`;
+            document.getElementById('val-v0').innerText = `${v0} m/s`;
+            document.getElementById('val-a').innerText = `${a} m/s²`;
+            document.getElementById('val-t').innerText = `${t_max} s`;
+
+            const labels = [];
+            const dataX = [];
+            const dataV = [];
+            const dataA = [];
+
+            const steps = 50;
+            const dt = t_max / steps;
+
+            for (let i = 0; i <= steps; i++) {
+                const t = i * dt;
+                labels.push(t.toFixed(1));
+                dataX.push(x0 + v0 * t + 0.5 * a * t * t);
+                dataV.push(v0 + a * t);
+                dataA.push(a);
+            }
+
+            // Update Chart Data
+            chartX.data.labels = labels; chartX.data.datasets[0].data = dataX; chartX.update();
+            chartV.data.labels = labels; chartV.data.datasets[0].data = dataV; chartV.update();
+            chartA.data.labels = labels; chartA.data.datasets[0].data = dataA; chartA.update();
+
+            // Update LaTeX Equations dynamically
+            const signV = v0 >= 0 ? '+' : '-';
+            const signA = a >= 0 ? '+' : '-';
+            const valA_half = Math.abs(a / 2);
+            
+            renderMath('latex-eq-x', `x(t) = ${x0} ${signV} ${Math.abs(v0)}t ${signA} ${valA_half}t^2`);
+            renderMath('latex-eq-v', `v(t) = ${v0} ${signA} ${Math.abs(a)}t`);
+            renderMath('latex-eq-a', `a(t) = ${a} \\, \\text{m/s}^2`);
+        }
+
+        function renderStaticMath() {
+            renderMath('latex-concept-v', `v_m = \\frac{\\Delta x}{\\Delta t} \\quad ; \\quad v(t) = \\frac{dx}{dt}`);
+            renderMath('latex-concept-a', `a_m = \\frac{\\Delta v}{\\Delta t} \\quad ; \\quad a(t) = \\frac{dv}{dt}`);
+        }
+
+        // Bind Horizontal Event Listeners
+        ['mru-x0', 'mru-v0', 'mru-a', 'mru-t'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateHorizontalKinematics);
+        });
+
+        // --- MÓDULO 2: CAÍDA LIBRE Y TIRO VERTICAL ---
+        let simInterval = null;
+        let simTime = 0;
+        let isPlaying = false;
+        let p_y0 = 100, p_v0 = 0, p_g = 9.8;
+        let t_vuelo = 0, y_max = 0, v_impact = 0;
+
+        function setCaidaPreset(preset) {
+            const v0Input = document.getElementById('caida-v0');
+            if (preset === 'caida') v0Input.value = 0;
+            if (preset === 'tiro_arriba') v0Input.value = 25;
+            if (preset === 'tiro_abajo') v0Input.value = -15;
+            updateVerticalMath();
+            resetSimulation();
+        }
+
+        function updateVerticalMath() {
+            p_y0 = parseFloat(document.getElementById('caida-y0').value);
+            p_v0 = parseFloat(document.getElementById('caida-v0').value);
+            p_g = parseFloat(document.getElementById('caida-g').value);
+
+            document.getElementById('val-y0').innerText = `${p_y0} m`;
+            document.getElementById('val-v0y').innerText = `${p_v0} m/s`;
+            document.getElementById('val-g').innerText = `${p_g} m/s²`;
+            document.getElementById('res-a-actual').innerText = `-${p_g.toFixed(2)} m/s²`;
+
+            let escalaMax = p_y0;
+            
+            // Altura Máxima
+            if (p_v0 > 0) {
+                const t_ymax = p_v0 / p_g;
+                y_max = p_y0 + (p_v0 * t_ymax) - (0.5 * p_g * t_ymax * t_ymax);
+                escalaMax = Math.max(escalaMax, y_max);
+            } else {
+                y_max = p_y0;
+            }
+            
+            document.getElementById('res-ymax-val').innerText = `${y_max.toFixed(2)} m`;
+            renderMath('latex-ymax', `y_{max} = y_0 + \\frac{v_0^2}{2g} = ${y_max.toFixed(2)} \\text{ m}`);
+
+            // Tiempo de Vuelo
+            const a = -0.5 * p_g;
+            const b = p_v0;
+            const c = p_y0;
+            const discriminante = b * b - 4 * a * c;
+            
+            if (c === 0 && b <= 0) {
+                 t_vuelo = 0;
+                 v_impact = b;
+            } else {
+                 const t1 = (-b + Math.sqrt(discriminante)) / (2 * a);
+                 const t2 = (-b - Math.sqrt(discriminante)) / (2 * a);
+                 t_vuelo = Math.max(t1, t2);
+                 v_impact = p_v0 - p_g * t_vuelo;
+            }
+
+            document.getElementById('res-tvuelo-val').innerText = `${t_vuelo.toFixed(2)} s`;
+            renderMath('latex-tvuelo', `t_{vuelo} = \\frac{-v_0 - \\sqrt{v_0^2 + 2gy_0}}{-g} \\approx ${t_vuelo.toFixed(2)} \\text{ s}`);
+
+            document.getElementById('res-vimpacto-val').innerText = `${v_impact.toFixed(2)} m/s`;
+            renderMath('latex-vimpacto', `v_f = v_0 - g \\cdot t_{vuelo} \\approx ${v_impact.toFixed(2)} \\text{ m/s}`);
+
+            // Reset chart properties
+            if (chartVertical) {
+                chartVertical.data.datasets[0].data = [];
+                chartVertical.options.scales.x.max = Math.max(1, t_vuelo);
+                chartVertical.options.scales.y.max = Math.ceil((escalaMax + 10) / 10) * 10;
+                chartVertical.update();
+            }
+
+            // Actualizar regla visual
+            const m = Math.ceil((escalaMax + 20) / 100) * 100;
+            document.getElementById('regla-top').innerText = `${m}m`;
+            document.getElementById('regla-mid').innerText = `${m/2}m`;
+            
+            if (!isPlaying) {
+                drawSimulationFrame(0);
+            }
+        }
+
+        function drawSimulationFrame(t) {
+            const canvas = document.getElementById('sim-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            let y_actual = p_y0 + (p_v0 * t) - (0.5 * p_g * t * t);
+            let v_actual = p_v0 - p_g * t;
+
+            if (y_actual <= 0 || t >= t_vuelo) {
+                y_actual = 0;
+                v_actual = v_impact;
+                if(isPlaying && t >= t_vuelo) {
+                    toggleSimulation();
+                    simTime = t_vuelo;
+                }
+            }
+
+            // Actualizar UI
+            document.getElementById('res-t-actual').innerText = `${t.toFixed(2)} s`;
+            document.getElementById('res-y-actual').innerText = `${Math.max(0, y_actual).toFixed(2)} m`;
+            document.getElementById('res-v-actual').innerText = `${v_actual.toFixed(2)} m/s`;
+
+            // Plot to Chart.js in real time
+            if (chartVertical && isPlaying) {
+                chartVertical.data.datasets[0].data.push({ x: t, y: y_actual });
+                chartVertical.update('none');
+            }
+
+            const m = Math.ceil((Math.max(p_y0, y_max) + 20) / 100) * 100;
+            const pxPerMeter = (h - 40) / m;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Rejilla
+            ctx.beginPath();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for(let i=0; i<=m; i+= (m/10)) {
+                let py = h - (i * pxPerMeter);
+                ctx.moveTo(0, py);
+                ctx.lineTo(w, py);
+            }
+            ctx.stroke();
+
+            const cx = w / 2;
+            const cy = h - (y_actual * pxPerMeter) - 15;
+
+            // Sombra
+            ctx.fillStyle = 'rgba(0,0,0,0.06)';
+            ctx.beginPath();
+            ctx.ellipse(cx, h - 2, 20 + (y_actual*0.08), 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cápsula de Muestra Cuerpo
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 10, 10, Math.PI, 0); // top dome
+            ctx.lineTo(cx + 10, cy + 10);
+            ctx.arc(cx, cy + 10, 10, 0, Math.PI); // bottom dome
+            ctx.lineTo(cx - 10, cy - 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tapa cápsula (azul)
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.arc(cx, cy - 10, 10, Math.PI, 0); // top dome
+            ctx.lineTo(cx + 10, cy);
+            ctx.lineTo(cx - 10, cy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cruz médica
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(cx - 1.5, cy - 5, 3, 10);
+            ctx.fillRect(cx - 5, cy - 1.5, 10, 3);
+
+            // Vector Velocidad
+            if(v_actual !== 0) {
+                ctx.strokeStyle = '#16a34a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const dir = v_actual > 0 ? -1 : 1;
+                const vectorLen = Math.min(Math.abs(v_actual) * 2, 70);
+                const arrowY = cy + (20 * dir);
+                ctx.moveTo(cx + 20, cy);
+                ctx.lineTo(cx + 20, cy + (vectorLen * dir));
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.fillStyle = '#16a34a';
+                ctx.moveTo(cx + 20, cy + (vectorLen * dir));
+                ctx.lineTo(cx + 16, cy + (vectorLen * dir) - (6 * dir));
+                ctx.lineTo(cx + 24, cy + (vectorLen * dir) - (6 * dir));
+                ctx.fill();
+                
+                ctx.fillStyle = '#14532d';
+                ctx.font = 'bold 9px Outfit';
+                ctx.fillText(`v`, cx + 27, cy + (vectorLen/2 * dir));
+            }
+        }
+
+        function animate() {
+            if (!isPlaying) return;
+            const now = performance.now();
+            const delta = (now - lastTime) / 1000;
+            lastTime = now;
+            
+            simTime += delta;
+            drawSimulationFrame(simTime);
+            
+            if (isPlaying) {
+                requestAnimationFrame(animate);
+            }
+        }
+
+        let lastTime = 0;
+        function toggleSimulation() {
+            const btn = document.getElementById('btn-play');
+            if (isPlaying) {
+                isPlaying = false;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Continuar</span>`;
+                btn.className = "flex-grow bg-accent hover:bg-accent-hover text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex justify-center items-center gap-2 text-xs animate-none";
+            } else {
+                if (simTime >= t_vuelo) {
+                    resetSimulation();
+                }
+                isPlaying = true;
+                lastTime = performance.now();
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span>Pausar</span>`;
+                btn.className = "flex-grow bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex justify-center items-center gap-2 text-xs animate-none";
+                requestAnimationFrame(animate);
+            }
+        }
+
+        function resetSimulation() {
+            isPlaying = false;
+            simTime = 0;
+            const btn = document.getElementById('btn-play');
+            btn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Iniciar</span>`;
+            btn.className = "flex-grow bg-accent hover:bg-accent-hover text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex justify-center items-center gap-2 text-xs animate-none";
+            
+            if (chartVertical) {
+                chartVertical.data.datasets[0].data = [];
+                chartVertical.update();
+            }
+            
+            drawSimulationFrame(0);
+        }
+
+        ['caida-y0', 'caida-v0', 'caida-g'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                resetSimulation();
+                updateVerticalMath();
+            });
+        });
+
+        // Controles de modal
+        function openHelpModal() {
+            document.getElementById('help-modal').classList.remove('hidden');
+        }
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.add('hidden');
+        }
+
+        function resizeCanvas() {
+            const canvas = document.getElementById('sim-canvas');
+            if(!canvas) return;
+            const container = canvas.parentElement;
+            if(!container) return;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            if(!isPlaying) drawSimulationFrame(simTime);
+        }
+
+        // Inicialización General al cargar
+        window.onload = () => {
+            initCharts();
+            updateVerticalMath();
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+        };
+
+    </script>
+</body>
+</html>
